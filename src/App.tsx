@@ -71,10 +71,13 @@ export default function App() {
   const rightTab = useStore(uiStore, (s) => s.rightTab);
   const history = useStore(editorStatusStore, (s) => s);
   const projectName = useStore(projectStore, (s) => s.name);
+  const bootPhase = useStore(uiStore, (s) => s.bootPhase);
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
 
   // boot
   useEffect(() => {
+    // React has committed its first paint — drop the inline no-JS status screen.
+    document.getElementById('boot-status')?.remove();
     void initApp();
   }, []);
 
@@ -181,7 +184,7 @@ export default function App() {
           </div>
         </div>
         <div className="spinner" />
-        <span>프로젝트 복원 중…</span>
+        <span>{bootPhase}</span>
       </div>
     );
   }

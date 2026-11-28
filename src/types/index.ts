@@ -198,6 +198,19 @@ export interface UiState {
   /** sampleId -> nonce for library preview flash */
   previewFlash: Record<string, number>;
   online: boolean;
+  /** human-readable boot phase, shown on the loading veil and mirrored to window.__SAMPLER_PHASE__ */
+  bootPhase: string;
+}
+
+declare global {
+  interface Window {
+    /** set as soon as the entry module executes */
+    __SAMPLER_BOOTED__?: boolean;
+    /** set when initApp finishes (ready: true) */
+    __SAMPLER_READY__?: boolean;
+    /** last boot phase label */
+    __SAMPLER_PHASE__?: string;
+  }
 }
 
 export interface ExportOptions {

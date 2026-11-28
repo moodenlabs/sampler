@@ -141,6 +141,7 @@ export function defaultUiState(): UiState {
     padFlash: {},
     previewFlash: {},
     online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    bootPhase: '시작 중…',
   };
 }
 

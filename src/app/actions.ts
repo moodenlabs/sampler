@@ -33,6 +33,12 @@ export function updateUi(patch: Partial<UiState> | ((ui: UiState) => Partial<UiS
   uiStore.setState((ui) => (typeof patch === 'function' ? { ...ui, ...patch(ui) } : { ...ui, ...patch }));
 }
 
+/** Track boot progress: shown on the loading veil and mirrored for the HTML watchdog. */
+function setBootPhase(label: string): void {
+  window.__SAMPLER_PHASE__ = label;
+  updateUi({ bootPhase: label });
+}
+
 let toastSeq = 0;
 export function pushToast(kind: ToastMsg['kind'], text: string, ms = 3200): void {
   const id = ++toastSeq;
@@ -561,6 +567,7 @@ export async function initApp(): Promise<void> {
   if (booted) return;
   booted = true;
 
+  setBootPhase('설정 불러오는 중…');
   bindEngine();
   bindSamples();
 
@@ -573,6 +580,7 @@ export async function initApp(): Promise<void> {
     updateUi({ rightTab: prefs.rightTab });
   }
 
+  setBootPhase('프로젝트 복원 중…');
   try {
     const lastId = await db.getMeta<string>('lastProjectId');
     const stored = lastId ? await db.getProject(lastId) : undefined;
@@ -598,9 +606,11 @@ export async function initApp(): Promise<void> {
   }
 
   // engine + bindings
+  setBootPhase('오디오 엔진 초기화 중…');
   await audioEngine.init();
   // PCM registered before the AudioContext existed must be loaded now
   audioEngine.loadSamples(samplesStore.getState().list);
+  setBootPhase('패드 · 시퀀서 연결 중…');
   const p = projectStore.getState();
   sequencer.setState({ bpm: p.bpm, swing: p.swing, loop: p.loop, pads: p.pads });
   sequencer.setPattern(getActivePattern(p));
@@ -629,7 +639,8 @@ export async function initApp(): Promise<void> {
     void persistNow();
   });
 
-  updateUi({ ready: true, online: navigator.onLine });
+  window.__SAMPLER_READY__ = true;
+  updateUi({ ready: true, online: navigator.onLine, bootPhase: '완료' });
 
   // build the built-in library in the background
   setTimeout(() => {
