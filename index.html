@@ -13,6 +13,66 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>SAMPLER — Shape Your Sound.</title>
+    <!-- Critical fallback: keep the page dark & surface boot errors (never a blank white screen) -->
+    <style>
+      html,
+      body {
+        background: #17181c;
+        color: #f4f4f5;
+        margin: 0;
+        min-height: 100%;
+      }
+      #boot-error {
+        display: none;
+        position: fixed;
+        inset: auto 12px 12px 12px;
+        z-index: 99999;
+        background: #202127;
+        border: 1px solid #f87171;
+        border-radius: 8px;
+        padding: 14px 16px;
+        font: 12px/1.5 ui-monospace, monospace;
+        color: #f87171;
+        white-space: pre-wrap;
+        max-height: 40vh;
+        overflow: auto;
+      }
+      #boot-error strong {
+        color: #f4f4f5;
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+    </style>
+    <script>
+      window.__samplerBootErrors = [];
+      function __samplerShowBootError(msg) {
+        try {
+          window.__samplerBootErrors.push(String(msg));
+          var el = document.getElementById('boot-error');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = 'boot-error';
+            (document.body || document.documentElement).appendChild(el);
+          }
+          el.style.display = 'block';
+          el.innerHTML =
+            '<strong>SAMPLER failed to start</strong>' +
+            window.__samplerBootErrors.slice(-5).join('\n---\n').replace(/[<>&]/g, function (c) {
+              return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
+            });
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      window.addEventListener('error', function (e) {
+        if (e && e.message) __samplerShowBootError((e.message || '') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        __samplerShowBootError('Unhandled rejection: ' + ((r && (r.stack || r.message)) || r));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

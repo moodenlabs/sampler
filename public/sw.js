@@ -1,5 +1,5 @@
 /* SAMPLER service worker — offline app shell caching. */
-const VERSION = 'sampler-v1.0.0';
+const VERSION = 'sampler-v1.0.1';
 const APP_SHELL = `${VERSION}-shell`;
 
 self.addEventListener('install', (event) => {
