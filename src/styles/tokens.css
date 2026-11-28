@@ -1,0 +1,29 @@
+:root {
+  /* SAMPLER design system */
+  --bg: #17181c;
+  --panel: #202127;
+  --secondary: #292b32;
+  --border: #383a43;
+  --primary: #a78bfa;
+  --primary-dim: #8b6fe0;
+  --text: #f4f4f5;
+  --muted: #92949e;
+
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --gap: 8px;
+  --gap-lg: 12px;
+
+  --font: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic',
+    sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --topbar-h: 46px;
+  --seq-h: 268px;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --focus: 0 0 0 2px rgba(167, 139, 250, 0.45);
+}

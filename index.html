@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#17181C" />
+    <meta name="description" content="SAMPLER — Shape Your Sound. Professional web-based sampling and beatmaking studio." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SAMPLER" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>SAMPLER — Shape Your Sound.</title>
+    <!-- Critical fallback: keep the page dark & surface boot errors (never a blank screen) -->
+    <style>
+      html,
+      body {
+        background: #17181c;
+        color: #f4f4f5;
+        margin: 0;
+        min-height: 100%;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      #boot-status {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        background: #17181c;
+        color: #9b9ba7;
+        font: 13px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        z-index: 9998;
+      }
+      #boot-status b {
+        color: #f4f4f5;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      #boot-error {
+        display: none;
+        position: fixed;
+        inset: auto 12px 12px 12px;
+        z-index: 99999;
+        background: #202127;
+        border: 1px solid #f87171;
+        border-radius: 8px;
+        padding: 14px 16px;
+        font: 12px/1.5 ui-monospace, monospace;
+        color: #f87171;
+        white-space: pre-wrap;
+        max-height: 40vh;
+        overflow: auto;
+      }
+      #boot-error strong {
+        color: #f4f4f5;
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+    </style>
+    <script>
+      window.__samplerBootErrors = [];
+      function __samplerShowBootError(msg) {
+        try {
+          window.__samplerBootErrors.push(String(msg));
+          var el = document.getElementById('boot-error');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = 'boot-error';
+            (document.body || document.documentElement).appendChild(el);
+          }
+          el.style.display = 'block';
+          el.innerHTML =
+            '<strong>SAMPLER failed to start</strong>' +
+            window.__samplerBootErrors.slice(-5).join('\n---\n').replace(/[<>&]/g, function (c) {
+              return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
+            });
+        } catch (e) {
+          /* ignore */
+        }
+      }
+      window.addEventListener('error', function (e) {
+        if (e && e.message) __samplerShowBootError((e.message || '') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        __samplerShowBootError('Unhandled rejection: ' + ((r && (r.stack || r.message)) || r));
+      });
+      // Load failures of <script>/<link> do NOT bubble to window — catch them in capture phase.
+      document.addEventListener(
+        'error',
+        function (e) {
+          var t = e.target;
+          if (!t || !t.tagName) return;
+          if (t.tagName === 'SCRIPT' && t.src) __samplerShowBootError('스크립트 로드 실패: ' + t.src);
+          else if (t.tagName === 'LINK' && t.rel === 'stylesheet')
+            __samplerShowBootError('CSS 로드 실패: ' + t.href);
+        },
+        true,
+      );
+      // Watchdog: tell apart "bundle never executed" from "init stuck at a phase".
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!window.__SAMPLER_BOOTED__) {
+            __samplerShowBootError(
+              '번들이 실행되지 않았습니다 — 모듈 스크립트 로드 실패.\\n' +
+                '서버가 /sampler/assets/*.js 를 제공하는지 확인하세요. (현재 URL: ' +
+                location.href +
+                ')',
+            );
+          } else if (!window.__SAMPLER_READY__) {
+            setTimeout(function () {
+              if (!window.__SAMPLER_READY__) {
+                __samplerShowBootError(
+                  '초기화가 완료되지 않았습니다 — 마지막 단계: ' +
+                    (window.__SAMPLER_PHASE__ || '알 수 없음'),
+                );
+              }
+            }, 6000);
+          }
+        }, 5000);
+      });
+    </script>
+  </head>
+  <body>
+    <!-- Visible without JS: stays until React commits its first render -->
+    <div id="boot-status">
+      <b>SAMPLER</b>
+      <span>부트 중 — 앱을 시작하고 있습니다…</span>
+    </div>
+    <div id="root"></div>
+    <noscript>SAMPLER requires JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
